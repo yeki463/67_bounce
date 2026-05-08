@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ABSURD 67 CHAOS</title>
+
+<style>
+    html, body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        width: 100%;
+        height: 100%;
+        font-family: Arial, sans-serif;
+    }
+
+    .num {
+        position: absolute;
+        user-select: none;
+        pointer-events: none;
+        font-weight: 900;
+        white-space: nowrap;
+        mix-blend-mode: screen;
+        animation: hueRotate linear infinite;
+    }
+
+    @keyframes hueRotate {
+        0% {
+            filter: hue-rotate(0deg);
+        }
+        100% {
+            filter: hue-rotate(360deg);
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<script>
+const COUNT = 67;
+const nums = [];
+const body = document.body;
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+for (let i = 0; i < COUNT; i++) {
+
+    const el = document.createElement("div");
+    el.className = "num";
+
+    // Randomly choose 6 or 7
+    el.textContent = Math.random() > 0.5 ? "6" : "7";
+
+    // Random size
+    const size = random(25, 140);
+    el.style.fontSize = size + "px";
+
+    // Gradient text
+    el.style.background = `
+        linear-gradient(
+            ${random(0,360)}deg,
+            hsl(${random(0,360)},100%,60%),
+            hsl(${random(0,360)},100%,60%),
+            hsl(${random(0,360)},100%,60%)
+        )
+    `;
+
+    el.style.webkitBackgroundClip = "text";
+    el.style.webkitTextFillColor = "transparent";
+
+    // Gradient animation speed
+    el.style.animationDuration = random(2, 10) + "s";
+
+    body.appendChild(el);
+
+    nums.push({
+        el,
+        x: random(0, window.innerWidth - size),
+        y: random(0, window.innerHeight - size),
+        vx: random(-8, 8),
+        vy: random(-8, 8),
+        size
+    });
+}
+
+function animate() {
+
+    for (const n of nums) {
+
+        n.x += n.vx;
+        n.y += n.vy;
+
+        // Bounce off screen borders
+        if (n.x <= 0 || n.x + n.size >= window.innerWidth) {
+            n.vx *= -1;
+
+            // mutate gradient on collision
+            n.el.style.background = `
+                linear-gradient(
+                    ${random(0,360)}deg,
+                    hsl(${random(0,360)},100%,60%),
+                    hsl(${random(0,360)},100%,60%),
+                    hsl(${random(0,360)},100%,60%)
+                )
+            `;
+        }
+
+        if (n.y <= 0 || n.y + n.size >= window.innerHeight) {
+            n.vy *= -1;
+
+            n.el.style.background = `
+                linear-gradient(
+                    ${random(0,360)}deg,
+                    hsl(${random(0,360)},100%,60%),
+                    hsl(${random(0,360)},100%,60%),
+                    hsl(${random(0,360)},100%,60%)
+                )
+            `;
+        }
+
+        n.el.style.transform = `translate(${n.x}px, ${n.y}px) rotate(${n.x + n.y}deg)`;
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize", () => {
+    nums.forEach(n => {
+        n.x = Math.min(n.x, window.innerWidth - n.size);
+        n.y = Math.min(n.y, window.innerHeight - n.size);
+    });
+});
+</script>
+
+</body>
+</html>
