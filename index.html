@@ -1,35 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ABSURD 67 CHAOS</title>
 
 <style>
     html, body {
         margin: 0;
         overflow: hidden;
-        background: black;
         width: 100%;
         height: 100%;
+        background: black;
         font-family: Arial, sans-serif;
     }
 
     .num {
         position: absolute;
+        font-weight: 900;
         user-select: none;
         pointer-events: none;
-        font-weight: 900;
+        line-height: 1;
         white-space: nowrap;
-        mix-blend-mode: screen;
-        animation: hueRotate linear infinite;
+
+        /* REAL gradient text */
+        color: transparent;
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+
+        animation: hueSpin linear infinite;
     }
 
-    @keyframes hueRotate {
-        0% {
+    @keyframes hueSpin {
+        from {
             filter: hue-rotate(0deg);
         }
-        100% {
+        to {
             filter: hue-rotate(360deg);
         }
     }
@@ -41,10 +48,20 @@
 <script>
 const COUNT = 67;
 const nums = [];
-const body = document.body;
 
-function random(min, max) {
+function rand(min, max) {
     return Math.random() * (max - min) + min;
+}
+
+function randomGradient() {
+    return `
+        linear-gradient(
+            ${rand(0,360)}deg,
+            hsl(${rand(0,360)},100%,60%),
+            hsl(${rand(0,360)},100%,60%),
+            hsl(${rand(0,360)},100%,60%)
+        )
+    `;
 }
 
 for (let i = 0; i < COUNT; i++) {
@@ -52,78 +69,51 @@ for (let i = 0; i < COUNT; i++) {
     const el = document.createElement("div");
     el.className = "num";
 
-    // Randomly choose 6 or 7
     el.textContent = Math.random() > 0.5 ? "6" : "7";
 
-    // Random size
-    const size = random(25, 140);
+    const size = rand(30, 150);
+
     el.style.fontSize = size + "px";
+    el.style.backgroundImage = randomGradient();
+    el.style.animationDuration = rand(2, 8) + "s";
 
-    // Gradient text
-    el.style.background = `
-        linear-gradient(
-            ${random(0,360)}deg,
-            hsl(${random(0,360)},100%,60%),
-            hsl(${random(0,360)},100%,60%),
-            hsl(${random(0,360)},100%,60%)
-        )
-    `;
-
-    el.style.webkitBackgroundClip = "text";
-    el.style.webkitTextFillColor = "transparent";
-
-    // Gradient animation speed
-    el.style.animationDuration = random(2, 10) + "s";
-
-    body.appendChild(el);
+    document.body.appendChild(el);
 
     nums.push({
         el,
-        x: random(0, window.innerWidth - size),
-        y: random(0, window.innerHeight - size),
-        vx: random(-8, 8),
-        vy: random(-8, 8),
-        size
+        size,
+        x: rand(0, window.innerWidth - size),
+        y: rand(0, window.innerHeight - size),
+        vx: rand(-7, 7) || 3,
+        vy: rand(-7, 7) || -3,
+        rot: rand(0, 360),
+        vr: rand(-3, 3)
     });
 }
 
 function animate() {
 
-    for (const n of nums) {
+    nums.forEach(n => {
 
         n.x += n.vx;
         n.y += n.vy;
+        n.rot += n.vr;
 
-        // Bounce off screen borders
+        // Bounce horizontally
         if (n.x <= 0 || n.x + n.size >= window.innerWidth) {
             n.vx *= -1;
-
-            // mutate gradient on collision
-            n.el.style.background = `
-                linear-gradient(
-                    ${random(0,360)}deg,
-                    hsl(${random(0,360)},100%,60%),
-                    hsl(${random(0,360)},100%,60%),
-                    hsl(${random(0,360)},100%,60%)
-                )
-            `;
+            n.el.style.backgroundImage = randomGradient();
         }
 
+        // Bounce vertically
         if (n.y <= 0 || n.y + n.size >= window.innerHeight) {
             n.vy *= -1;
-
-            n.el.style.background = `
-                linear-gradient(
-                    ${random(0,360)}deg,
-                    hsl(${random(0,360)},100%,60%),
-                    hsl(${random(0,360)},100%,60%),
-                    hsl(${random(0,360)},100%,60%)
-                )
-            `;
+            n.el.style.backgroundImage = randomGradient();
         }
 
-        n.el.style.transform = `translate(${n.x}px, ${n.y}px) rotate(${n.x + n.y}deg)`;
-    }
+        n.el.style.transform =
+            `translate(${n.x}px, ${n.y}px) rotate(${n.rot}deg)`;
+    });
 
     requestAnimationFrame(animate);
 }
